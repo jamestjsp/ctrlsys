@@ -39,7 +39,7 @@ jobs:
             cibw_archs: x86_64
             cibw_build: "cp311-musllinux* cp312-musllinux* cp313-musllinux* cp314-musllinux*"
           - platform: macos_arm64
-            os: macos-14
+            os: macos-15
             cibw_archs: arm64
             cibw_build: "cp311-* cp312-* cp313-* cp314-*"
           - platform: windows_x86_64

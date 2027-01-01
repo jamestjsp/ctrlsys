@@ -139,7 +139,7 @@ void ag8byz(bool first, i32 n, i32 m, i32 p, f64 svlmax,
                 irow++;
                 sl_int ro_plus_1 = ro + 1;
                 sl_int one = 1;
-                sl_int mnr_minus_icol = mnr - icol;
+                sl_int mnr_minus_icol = mnr - icol - 1;
                 sl_int ldabcd_int = ldabcd;
 
                 SLC_ZLARFG(&ro_plus_1, &abcd[(icol) * ldabcd + irow - 1],
@@ -306,7 +306,7 @@ void ag8byz(bool first, i32 n, i32 m, i32 p, f64 svlmax,
                             }
 
                             if (n1 > 1 && i - 1 > 0) {
-                                for (j = 0; j < i - 1; j++) {
+                                for (j = 0; j < i; j++) {
                                     if (dwork[j] != ZERO) {
                                         t = cabs(abcd[(icol) * ldabcd + irc + j]) / dwork[j];
                                         t = (ONE + t) * (ONE - t);

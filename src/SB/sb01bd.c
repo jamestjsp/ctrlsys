@@ -321,7 +321,7 @@ void sb01bd(
                 } else {
                     // Non-simple 2x2 block uncontrollable
                     f64 c_rot = dwork[kfi];
-                    f64 s_rot = dwork[kfi + ib];
+                    f64 s_rot = dwork[kfi + m];
 
                     // Apply rotation
                     i32 len = n - nl;

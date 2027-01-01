@@ -576,3 +576,24 @@ def test_sb02md_orthogonal_transformation():
     I_2n = np.eye(2 * n)
     np.testing.assert_allclose(U.T @ U, I_2n, atol=1e-13)
     np.testing.assert_allclose(U @ U.T, I_2n, atol=1e-13)
+
+
+@pytest.mark.parametrize("uplo", ["U", "L"])
+@pytest.mark.parametrize("hinv,sort", [("D", "U"), ("I", "S")])
+def test_sb02md_discrete_residual(hinv, sort, uplo):
+    from ctrlsys import sb02md
+
+    n = 4
+    rng = np.random.default_rng(13)
+    a = rng.standard_normal((n, n))
+    b = rng.standard_normal((n, 2))
+    g, q = b @ b.T, np.eye(n)
+    half = np.triu if uplo == 'U' else np.tril
+
+    x, rcond, wr, wi, s, u, info = sb02md(
+        'D', hinv, uplo, 'N', sort, n, a.copy(order='F'),
+        half(g).copy(order='F'), half(q).copy(order='F'))
+
+    assert info == 0
+    residual = a.T @ x @ np.linalg.solve(np.eye(n) + g @ x, a) - x + q
+    np.testing.assert_allclose(residual, 0, atol=1e-11 * np.abs(x).max())

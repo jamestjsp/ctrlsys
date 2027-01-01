@@ -555,3 +555,45 @@ class TestAG08BDMathematicalProperties:
 
         Ef = e_out[:nfz, :nfz]
         assert np.linalg.matrix_rank(Ef) == nfz, "Ef should be nonsingular"
+
+
+class TestAG08BDRandomPencils:
+    @staticmethod
+    def _run(n, m, p, rank_d):
+        rng = np.random.default_rng(19)
+
+        def rand(*shape):
+            return rng.standard_normal(shape)
+
+        a, b, c = rand(n, n), rand(n, m), rand(p, n)
+        e = np.eye(n) + 0.1 * rand(n, n)
+        d = rand(p, rank_d) @ rand(rank_d, m)
+        args = [np.asfortranarray(x.copy()) for x in (a, e, b, c, d)]
+        out = ag08bd('N', n, n, m, p, *args, 0.0)
+        pencil = np.block([[a, b], [c, d]]), np.block(
+            [[e, np.zeros((n, m))], [np.zeros((p, n + m))]])
+        return out, pencil
+
+    @pytest.mark.parametrize("n,m,p", [(2, 1, 3), (4, 1, 3), (4, 3, 1), (6, 2, 4)])
+    def test_nonsquare_has_full_rank_and_no_zeros(self, n, m, p):
+        out, _ = self._run(n, m, p, 0)
+
+        assert out[-1] == 0
+        assert out[2] == 0
+        assert out[3] == n + min(m, p)
+
+    @pytest.mark.parametrize("rank_d", [0, 1, 2])
+    def test_square_zeros_match_pencil(self, rank_d):
+        out, pencil = self._run(5, 2, 2, rank_d)
+        nfz = out[2]
+        m, e = pencil
+        shift = 0.3
+        mu = np.linalg.eigvals(np.linalg.solve(m - shift * e, e))
+        expected = shift + 1 / mu[abs(mu) > 1e-4].astype(complex)
+        zeros = np.linalg.eigvals(
+            np.linalg.solve(out[1][:nfz, :nfz], out[0][:nfz, :nfz])).astype(complex)
+
+        assert out[-1] == 0
+        assert nfz == len(expected) == 3 + rank_d
+        np.testing.assert_allclose(
+            np.sort_complex(zeros.round(9)), np.sort_complex(expected.round(9)), rtol=1e-7)

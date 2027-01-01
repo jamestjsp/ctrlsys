@@ -386,3 +386,29 @@ def test_sb02mu_error_negative_n():
 
     with pytest.raises(ValueError, match="[Nn]"):
         sb02mu('C', 'D', 'U', -1, A, G, Q)
+
+
+@pytest.mark.parametrize("uplo", ["U", "L"])
+@pytest.mark.parametrize("hinv", ["D", "I"])
+def test_sb02mu_symplectic_matches_definition(hinv, uplo):
+    from ctrlsys import sb02mu
+
+    n = 4
+    rng = np.random.default_rng(11)
+    a = rng.standard_normal((n, n)) + 3 * np.eye(n)
+    g = rng.standard_normal((n, n))
+    g = g @ g.T
+    q = rng.standard_normal((n, n))
+    q = q @ q.T
+    ai = np.linalg.inv(a)
+    if hinv == 'D':
+        expected = np.block([[ai, ai @ g], [q @ ai, a.T + q @ ai @ g]])
+    else:
+        expected = np.block([[a + g @ ai.T @ q, -g @ ai.T], [-ai.T @ q, ai.T]])
+    half = np.triu if uplo == 'U' else np.tril
+
+    result = sb02mu('D', hinv, uplo, n, a.copy(order='F'),
+                    half(g).copy(order='F'), half(q).copy(order='F'))
+
+    assert result[-1] == 0
+    np.testing.assert_allclose(result[0], expected, rtol=1e-10, atol=1e-10)

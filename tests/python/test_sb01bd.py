@@ -465,3 +465,42 @@ def test_stability_warning():
     # May have warnings due to numerical instability
     # Just verify it runs without error
     assert info >= 0
+
+
+def _sb01bd_spectrum_error(a, b, poles, fixed=()):
+    from ctrlsys import sb01bd
+
+    n, m = b.shape
+    poles = np.asarray(poles, dtype=complex)
+    a_out, wr, wi, nfp, nap, nup, f, z, iwarn, info = sb01bd(
+        'C', n, m, len(poles), -1e9, a.copy(order='F'), b.copy(order='F'),
+        poles.real.copy(), poles.imag.copy(), 0.0)
+    target = np.concatenate([poles, np.asarray(fixed, dtype=complex)])
+    gap = abs(np.linalg.eigvals(a + b @ f)[:, None] - target)
+    return max(gap.min(axis=0).max(), gap.min(axis=1).max()), nap, nup, info
+
+
+@pytest.mark.parametrize("m", [2, 3])
+def test_sb01bd_dependent_inputs(m):
+    rng = np.random.default_rng(17)
+    a = rng.standard_normal((4, 4))
+    b = np.outer(rng.standard_normal(4), np.arange(1.0, m + 1))
+
+    err, nap, nup, info = _sb01bd_spectrum_error(a, b, [-1 + 1j, -1 - 1j, -2 + 1j, -2 - 1j])
+
+    assert (nap, nup, info) == (4, 0, 0)
+    assert err < 1e-8
+
+
+@pytest.mark.parametrize("m", [1, 2, 3, 4])
+def test_sb01bd_uncontrollable_state_in_merged_block(m):
+    """Two real modes merged for a complex pair; one of them is uncontrollable."""
+    a = np.array([[1.0, 0.5, 0.7], [0.0, 2.0, 0.0], [0.0, 0.0, 3.0]], order='F')
+    b = np.zeros((3, m), order='F')
+    b[0] = np.arange(1.0, m + 1)
+    b[2] = np.arange(2.0, m + 2)
+
+    err, nap, nup, info = _sb01bd_spectrum_error(a, b, [-1 + 1j, -1 - 1j], fixed=[2.0])
+
+    assert (nap, nup, info) == (2, 1, 0)
+    assert err < 1e-10

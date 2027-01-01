@@ -192,3 +192,29 @@ def test_sb03mx_nearly_unstable():
 
     # May return info=1 for near-reciprocal eigenvalues (warning, not error)
     assert info >= 0
+
+
+@pytest.mark.parametrize("trana", ["N", "T"])
+@pytest.mark.parametrize("blocks", [(1, 2), (2, 1), (2, 2), (1, 2, 2), (2, 2, 1, 2)])
+def test_sb03mx_residual_mixed_schur_blocks(trana, blocks):
+    from ctrlsys import sb03mx
+
+    rng = np.random.default_rng(7)
+    n = sum(blocks)
+    a = np.triu(0.3 * rng.standard_normal((n, n)))
+    k = 0
+    for size in blocks:
+        re, im = rng.uniform(0.1, 0.5, 2)
+        if size == 1:
+            a[k, k] = re
+        else:
+            a[k:k + 2, k:k + 2] = [[re, im], [-im, re]]
+        k += size
+    c = rng.standard_normal((n, n))
+    c = c + c.T
+
+    x, scale, info = sb03mx(trana, np.asfortranarray(a), c.copy(order='F'))
+
+    assert info == 0
+    op = a if trana == "N" else a.T
+    assert_allclose(op.T @ x @ op - x, scale * c, atol=1e-12)

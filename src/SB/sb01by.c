@@ -96,7 +96,7 @@ void sb01by(
 
     if (ir == 0 || (ir == 1 && fabs(a[1]) <= tol)) {
         f[0] = cu;
-        f[1] = -su;
+        f[m] = -su;
         *info = 1;
         return;
     }
@@ -104,10 +104,10 @@ void sb01by(
     x = SLC_DLAMC3(&b1, &b2);
     if (x == b1) {
         f[0] = (s - (a[0] + a[1 + n])) / b1;
-        f[1] = -(a[1 + n] * (a[1 + n] - s) + a[1] * a[n] + p) / a[1] / b1;
+        f[m] = -(a[1 + n] * (a[1 + n] - s) + a[1] * a[n] + p) / a[1] / b1;
 
         if (m > 1) {
-            f[m] = ZERO;
+            f[1] = ZERO;
             f[m + 1] = ZERO;
         }
     } else {

@@ -279,3 +279,16 @@ def test_state_feedback_stability():
 
     # All eigenvalues should have negative real part
     assert all(e.real < 0 for e in eigs)
+
+
+@pytest.mark.parametrize("m", [2, 3, 4])
+def test_n2_dependent_inputs(m):
+    a = np.array([[1.0, 2.0], [3.0, -1.0]], order='F')
+    b = np.outer([1.0, 2.0], np.arange(1.0, m + 1)).copy(order='F')
+    s, p = -2.0, 5.0
+
+    f, info = sb01by(2, m, s, p, a.copy(order='F'), b.copy(order='F'), 1e-10)
+
+    assert info == 0
+    closed = a + b @ f
+    np.testing.assert_allclose([np.trace(closed), np.linalg.det(closed)], [s, p], atol=1e-11)

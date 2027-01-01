@@ -258,3 +258,20 @@ def test_large_delta_overflow():
     ex, exint, info = mb05nd(n, delta, a, tol)
 
     assert info == n + 1
+
+
+@pytest.mark.parametrize("scale", [0.5, 3.0, 20.0])
+def test_negative_delta_matches_closed_form(scale):
+    """exp(A*delta) and its integral for a rotation with damping."""
+    n, delta = 2, -0.5
+    re, im = 0.1 * scale, scale
+    a = np.array([[re, im], [-im, re]], order='F')
+    lam = complex(re, im)
+    e = np.exp(lam * delta)
+    h = (e - 1) / lam
+
+    ex, exint, info = mb05nd(n, delta, a, 1e-15)
+
+    assert info == 0
+    np.testing.assert_allclose(ex, [[e.real, e.imag], [-e.imag, e.real]], atol=1e-13)
+    np.testing.assert_allclose(exint, [[h.real, h.imag], [-h.imag, h.real]], atol=1e-13)

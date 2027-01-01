@@ -200,7 +200,7 @@ void sb02mu(
                 }
                 SLC_DCOPY(&n, &g[(n - 1) * ldg], &int1, &s[(n2 - 1) * lds], &int1);
             } else {
-                SLC_DCOPY(&n, g, &int1, &s[np1 - 1 + (np1 - 1) * lds], &int1);
+                SLC_DCOPY(&n, g, &int1, &s[(np1 - 1) * lds], &int1);
                 for (i32 j = 1; j < n; j++) {
                     SLC_DCOPY(&j, &g[j], &ldg, &s[(n + j) * lds], &int1);
                     SLC_DCOPY(&(i32){n - j}, &g[j + j * ldg], &int1, &s[j + (n + j) * lds], &int1);
