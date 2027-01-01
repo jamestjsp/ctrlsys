@@ -147,7 +147,7 @@ void sb10ed(
         return;
     }
 
-    if (n == 0 && (m2 == 0 || np2 == 0)) {
+    if (n == 0 && m2 == 0 && np2 == 0) {
         rcond[0] = one;
         rcond[1] = one;
         rcond[2] = one;

@@ -210,3 +210,33 @@ def test_ab13bd_zero_norm_zero_b():
 
     assert info == 0
     assert h2norm == 0.0  # No input coupling means zero norm
+
+
+@pytest.mark.parametrize("dico", ["C", "D"])
+@pytest.mark.parametrize("m", [1, 2, 3])
+def test_ab13bd_l2_norm_unstable_complex_poles(dico, m):
+    """Reflecting every pole about the stability boundary keeps the L2 norm."""
+    from ctrlsys import ab13bd
+
+    a = np.array([[0.3, 1.2], [-1.2, 0.3]], order='F')
+    rng = np.random.default_rng(5)
+    b = rng.standard_normal((2, m)).copy(order='F')
+    c = rng.standard_normal((2, 2)).copy(order='F')
+    d = np.zeros((2, m), order='F')
+
+    if dico == 'C':
+        w = np.tan(np.linspace(-np.pi / 2, np.pi / 2, 4001)[1:-1])
+        lam, weight = 1j * w, 1 + w**2
+        step = np.pi / 4000 / (2 * np.pi)
+        ends = 2 * np.linalg.norm(c @ b)**2 / 2
+    else:
+        th = np.linspace(0, 2 * np.pi, 4001)[:-1]
+        lam, weight, step, ends = np.exp(1j * th), np.ones(4000), 1 / 4000, 0.0
+    total = ends + sum(
+        g * np.linalg.norm(c @ np.linalg.solve(z * np.eye(2) - a, b))**2
+        for z, g in zip(lam, weight))
+
+    norm, nq, iwarn, info = ab13bd(dico, 'L', a, b, c, d, 0.0)
+
+    assert info == 0
+    assert_allclose(norm, np.sqrt(total * step), rtol=1e-8)

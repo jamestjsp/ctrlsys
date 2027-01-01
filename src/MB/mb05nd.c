@@ -77,7 +77,9 @@ void mb05nd(
     f64 eps = SLC_DLAMCH("Epsilon");
     f64 small = SLC_DLAMCH("Safe minimum") / eps;
 
-    f64 fnorm = delta * SLC_DLANGE("Frobenius", &n, &n, a, &lda, dwork);
+    /* |DELTA|: a signed norm skips the scaling and stops the Pade order early
+       for DELTA < 0 (the Fortran reference has this defect). */
+    f64 fnorm = fabs(delta) * SLC_DLANGE("Frobenius", &n, &n, a, &lda, dwork);
 
     if (fnorm > sqrt(ONE / small)) {
         *info = n + 1;
@@ -98,13 +100,14 @@ void mb05nd(
     f64 qmax = fnorm / THREE;
     f64 err = (delta / delsc) * fnorm2 * fnorm2 / FOUR8;
 
-    while (err > tol * ((f64)(2 * iq + 3) - fnorm) / ONE64 && qmax >= eps) {
+    while (err > tol * ((f64)(2 * iq + 3) - fnorm) / ONE64) {
         iq++;
         qmax = qmax * (f64)(iq + 1) * fnorm / (f64)(2 * iq * (2 * iq + 1));
-        if (qmax >= eps) {
-            err = err * fnorm2 * (f64)(2 * iq + 5) /
-                  (f64)((2 * iq + 3) * (2 * iq + 3) * (2 * iq + 4));
+        if (qmax < eps) {
+            break;
         }
+        err = err * fnorm2 * (f64)(2 * iq + 5) /
+              (f64)((2 * iq + 3) * (2 * iq + 3) * (2 * iq + 4));
     }
 
     i32 i2iq1 = 2 * iq + 1;

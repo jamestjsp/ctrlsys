@@ -437,14 +437,8 @@ void sb03mx(
                     dwork[k2] = dot2;
 
                     f64 sum1 = ZERO, sum2 = ZERO;
-                    for (i32 i = k1; i <= k2; i++) {
+                    for (i32 i = k1; i < n; i++) {
                         sum1 += a[k1 + i*lda] * dwork[i];
-                        sum2 += a[k2 + i*lda] * dwork[i];
-                    }
-                    for (i32 i = k1 + 1; i < n; i++) {
-                        sum1 += a[k1 + i*lda] * dwork[i];
-                    }
-                    for (i32 i = k2 + 1; i < n; i++) {
                         sum2 += a[k2 + i*lda] * dwork[i];
                     }
                     f64 t1 = ZERO, t2 = ZERO;
@@ -544,11 +538,9 @@ void sb03mx(
                     }
 
                     f64 sum1 = ZERO, sum2 = ZERO, sum3 = ZERO, sum4 = ZERO;
-                    for (i32 i = k1; i <= k2; i++) {
+                    for (i32 i = k1; i < n; i++) {
                         sum1 += a[k1 + i*lda] * dwork[i];
                         sum2 += a[k1 + i*lda] * dwork[n + i];
-                    }
-                    for (i32 i = k1; i <= k2; i++) {
                         sum3 += a[k2 + i*lda] * dwork[i];
                         sum4 += a[k2 + i*lda] * dwork[n + i];
                     }

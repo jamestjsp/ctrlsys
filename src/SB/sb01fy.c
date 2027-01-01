@@ -26,6 +26,7 @@ void sb01fy(
     const f64 ONE = 1.0;
     const f64 TWO = 2.0;
     const f64 ZERO = 0.0;
+    const i32 inc1 = 1;
 
     *info = 0;
 
@@ -36,7 +37,7 @@ void sb01fy(
 
     if (n == 1) {
         if (m > 1) {
-            SLC_DLARFG(&m, &f[0], &f[1], &ldf, &temp);
+            SLC_DLARFG(&m, &f[0], &f[1], &inc1, &temp);
         }
         r11 = fabs(f[0]);
 
@@ -61,15 +62,15 @@ void sb01fy(
     } else {
         if (m > 1) {
             i32 nm1 = n - 1;
-            SLC_DLARFG(&m, &f[0], &f[1], &ldf, &temp);
-            SLC_DLATZM("Left", &m, &nm1, &f[1], &ldf, &temp, &f[0 + 1*ldf],
+            SLC_DLARFG(&m, &f[0], &f[1], &inc1, &temp);
+            SLC_DLATZM("Left", &m, &nm1, &f[1], &inc1, &temp, &f[0 + 1*ldf],
                        &f[1 + 1*ldf], &ldf, v);
         }
         r11 = f[0];
         r12 = f[0 + 1*ldf];
         if (m > 2) {
             i32 mm1 = m - 1;
-            SLC_DLARFG(&mm1, &f[1 + 1*ldf], &f[2 + 1*ldf], &ldf, &temp);
+            SLC_DLARFG(&mm1, &f[1 + 1*ldf], &f[2 + 1*ldf], &inc1, &temp);
         }
         if (m == 1) {
             r22 = ZERO;

@@ -222,3 +222,20 @@ def test_sb01fy_marginally_stable_error():
     f, v, info = sb01fy(True, a, b)
 
     assert info == 2
+
+
+@pytest.mark.parametrize("discrete", [False, True])
+@pytest.mark.parametrize("m", [1, 2, 3, 5])
+def test_sb01fy_n2_reflects_unstable_poles(discrete, m):
+    from ctrlsys import sb01fy
+
+    a = np.array([[1.5, 0.7], [-0.5, 1.5]], order='F')
+    b = np.random.default_rng(3).standard_normal((2, m)).copy(order='F')
+
+    f, v, info = sb01fy(discrete, a.copy(order='F'), b.copy(order='F'))
+
+    assert info == 0
+    poles = np.linalg.eigvals(a)
+    expected = 1 / poles.conj() if discrete else -poles.conj()
+    closed = np.linalg.eigvals(a + b @ f)
+    assert_allclose(np.sort_complex(closed), np.sort_complex(expected), atol=1e-12)
