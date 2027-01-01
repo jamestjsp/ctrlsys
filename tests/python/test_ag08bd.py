@@ -584,13 +584,14 @@ class TestAG08BDRandomPencils:
 
     @pytest.mark.parametrize("rank_d", [0, 1, 2])
     def test_square_zeros_match_pencil(self, rank_d):
-        from scipy.linalg import eigvals
-
         out, pencil = self._run(5, 2, 2, rank_d)
         nfz = out[2]
-        expected = eigvals(*pencil)
-        expected = expected[np.isfinite(expected) & (abs(expected) < 1e6)]
-        zeros = eigvals(out[0][:nfz, :nfz], out[1][:nfz, :nfz])
+        m, e = pencil
+        shift = 0.3
+        mu = np.linalg.eigvals(np.linalg.solve(m - shift * e, e))
+        expected = shift + 1 / mu[abs(mu) > 1e-4].astype(complex)
+        zeros = np.linalg.eigvals(
+            np.linalg.solve(out[1][:nfz, :nfz], out[0][:nfz, :nfz])).astype(complex)
 
         assert out[-1] == 0
         assert nfz == len(expected) == 3 + rank_d

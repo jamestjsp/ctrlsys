@@ -468,7 +468,6 @@ def test_stability_warning():
 
 
 def _sb01bd_spectrum_error(a, b, poles, fixed=()):
-    from scipy.optimize import linear_sum_assignment
     from ctrlsys import sb01bd
 
     n, m = b.shape
@@ -478,7 +477,7 @@ def _sb01bd_spectrum_error(a, b, poles, fixed=()):
         poles.real.copy(), poles.imag.copy(), 0.0)
     target = np.concatenate([poles, np.asarray(fixed, dtype=complex)])
     gap = abs(np.linalg.eigvals(a + b @ f)[:, None] - target)
-    return gap[linear_sum_assignment(gap)].max(), nap, nup, info
+    return max(gap.min(axis=0).max(), gap.min(axis=1).max()), nap, nup, info
 
 
 @pytest.mark.parametrize("m", [2, 3])
