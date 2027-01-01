@@ -121,13 +121,18 @@ def test_sb10dd_html_example_matches_fortran_reference(tmp_path):
     )
 
     assert info == info_f == 0
-    assert_allclose(rcond, rcond_f, rtol=1e-10, atol=1e-12)
-    assert_allclose(ak, ak_f, rtol=1e-10, atol=1e-10)
-    assert_allclose(bk, bk_f, rtol=1e-10, atol=1e-10)
-    assert_allclose(ck, ck_f, rtol=1e-10, atol=1e-10)
-    assert_allclose(dk, dk_f, rtol=1e-10, atol=1e-10)
+    # Perturbing the inputs by 1e-15 moves RCOND(6) by 1e-9, RCOND(8) by 2.4e-4,
+    # the controller matrices by 1e-9 and Z by 2e-8.
+    strict = [0, 1, 2, 3, 4, 6]
+    assert_allclose(rcond[strict], rcond_f[strict], rtol=1e-10, atol=1e-12)
+    assert_allclose(rcond[5], rcond_f[5], rtol=1e-8)
+    assert_allclose(rcond[7], rcond_f[7], rtol=1e-3)
+    assert_allclose(ak, ak_f, rtol=1e-8, atol=1e-10)
+    assert_allclose(bk, bk_f, rtol=1e-8, atol=1e-10)
+    assert_allclose(ck, ck_f, rtol=1e-8, atol=1e-10)
+    assert_allclose(dk, dk_f, rtol=1e-8, atol=1e-10)
     assert_allclose(x, x_f, rtol=1e-10, atol=1e-10)
-    assert_allclose(z, z_f, rtol=1e-10, atol=1e-10)
+    assert_allclose(z, z_f, rtol=1e-7, atol=1e-10)
 
 
 def test_sb10dd_html_doc_example():
