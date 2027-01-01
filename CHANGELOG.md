@@ -11,6 +11,7 @@
 - SB01FY: wrong Householder stride for M > 1 (AB13BD, SB08CD, SB08DD).
 - AG08BY: reduction did not terminate when the state dimension reached zero, crashing AG08BD.
 - AG08BY, AG8BYZ: out-of-range reflector width and incomplete norm update.
+- NF01BA: workspace size for conjugate gradients left unset, so IB03AD could fail at random with INFO = -230; the Fortran reference has this defect.
 - MB05ND: inaccurate results for `DELTA < 0`; the Fortran reference has this defect.
 
 ## [1.1.1] - 2026-05-10

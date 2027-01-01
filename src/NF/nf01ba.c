@@ -60,7 +60,9 @@ void nf01ba(i32 *iflag, i32 nsmp, i32 n, i32 *ipar, i32 lipar,
         ipar[0] = nsmp * n;           /* length of J */
         ipar[1] = 2 * ipar[2];        /* workspace for FCN */
         ipar[2] = 0;                  /* workspace for JPJ */
-        ipar[3] = nsmp;               /* for packed storage */
+        ipar[3] = nsmp;               /* workspace for JPJ, ALG = 'D' */
+        /* The Fortran reference leaves IPAR(5) unset, but MD03AD reads it. */
+        ipar[4] = nsmp;               /* workspace for JPJ, ALG = 'I' */
 
     } else if (*iflag == 0) {
         /* Special call for printing intermediate results. */
