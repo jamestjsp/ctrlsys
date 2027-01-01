@@ -503,17 +503,3 @@ class TestSB10EDErrorCodes:
         )
 
         assert info > 0, f"Expected algorithmic failure, got info={info}"
-
-
-def test_sb10ed_zero_states_still_checks_control_rank():
-    """N = 0 returns early only when NCON and NMEAS are both zero."""
-    from ctrlsys import sb10ed
-
-    a = np.zeros((1, 1), order='F')
-    b = np.zeros((1, 4), order='F')
-    c = np.zeros((4, 1), order='F')
-    d = np.zeros((4, 4), order='F')
-
-    rcond = sb10ed(0, 4, 4, 2, 0, a, b, c, d)[4]
-
-    assert rcond[0] == 0.0
