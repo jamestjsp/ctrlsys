@@ -12,7 +12,6 @@
 - AG08BY: reduction did not terminate when the state dimension reached zero, crashing AG08BD.
 - AG08BY, AG8BYZ: out-of-range reflector width and incomplete norm update.
 - MB05ND: inaccurate results for `DELTA < 0`; the Fortran reference has this defect.
-- SB10ED: early return for N = 0 now requires both NCON = 0 and NMEAS = 0.
 
 ## [1.1.1] - 2026-05-10
 
